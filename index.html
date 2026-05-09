@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>FPONGPITAK — 13 VIEWS</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080810;--bg2:#0c0c14;--sur:#121220;--bord:#1e1e2c;
+  --txt:#b8b8cc;--dim:#4a4a62;--mut:#2a2a3a;
+  --acc:#7070ee;--wh:#ddddf0;
+  --th:'IBM Plex Sans Thai',sans-serif;
+  --mo:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--txt);font-family:var(--th);overflow:hidden;user-select:none;}
+
+/* scanlines */
+body::before{content:'';position:fixed;inset:0;z-index:9100;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.022) 3px,rgba(0,0,0,.022) 4px);pointer-events:none;}
+body::after{content:'';position:fixed;inset:0;z-index:9099;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.55) 100%);pointer-events:none;}
+
+/* FADE */
+#fade{position:fixed;inset:0;z-index:700;background:#000;pointer-events:none;transition:opacity .9s ease;}
+
+/* SCREEN */
+#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+
+/* DESKTOP */
+#desktop{
+  position:relative;
+  width:min(920px,96vw);height:min(620px,90vh);
+  background:var(--bg2);border:1px solid var(--bord);border-radius:8px;
+  overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.88);display:none;
+}
+#wallpaper{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 55% 35% at 72% 62%,rgba(110,70,30,.13) 0%,transparent 55%),
+             radial-gradient(ellipse 80% 55% at 28% 78%,rgba(35,35,55,.36) 0%,transparent 65%),
+             linear-gradient(155deg,#080810 0%,#0c0a12 45%,#100c0e 100%);
+  transition:filter 2.5s ease;
+}
+#taskbar{
+  position:absolute;bottom:0;left:0;right:0;height:32px;
+  background:rgba(6,6,14,.97);border-top:1px solid var(--bord);
+  display:flex;align-items:center;padding:0 12px;z-index:30;
+}
+.tbtime{margin-left:auto;font-family:var(--mo);font-size:10px;color:var(--dim);}
+#obsdot{display:none;align-items:center;gap:4px;font-size:9px;letter-spacing:2px;color:#ff5555;font-weight:600;margin-left:10px;}
+#obsdot.on{display:flex;}
+.obsblink{width:5px;height:5px;border-radius:50%;background:#ff4444;animation:blink 1.1s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ICONS */
+.icon{position:absolute;width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px;border-radius:6px;cursor:pointer;transition:background .2s;}
+.icon:hover{background:rgba(255,255,255,.07);}
+.icon .ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:19px;transition:box-shadow .3s;}
+.icon .lbl{font-size:9px;color:var(--wh);text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.95);}
+.icon.locked{opacity:.28;pointer-events:none;}
+.icon.pulse .ico{animation:iglow 1.4s ease-in-out infinite;}
+@keyframes iglow{0%,100%{box-shadow:0 0 0 0 rgba(112,112,238,0)}50%{box-shadow:0 0 0 7px rgba(112,112,238,.22)}}
+
+/* PANELS */
+.panel{
+  position:absolute;background:var(--sur);border:1px solid var(--bord);
+  border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,.65);
+  display:none;flex-direction:column;overflow:hidden;z-index:50;
+}
+.panel.open{display:flex;}
+.tbar{height:29px;background:rgba(6,6,14,.88);border-bottom:1px solid var(--bord);display:flex;align-items:center;padding:0 10px;gap:7px;flex-shrink:0;}
+.wb{width:10px;height:10px;border-radius:50%;cursor:pointer;flex-shrink:0;}
+.wb.r{background:#ff5f57;}.wb.y{background:#febc2e;}.wb.g{background:#28c840;}
+.ptl{font-size:10px;color:var(--dim);margin-left:4px;font-family:var(--mo);}
+.pbody{flex:1;overflow-y:auto;padding:13px;scrollbar-width:thin;scrollbar-color:var(--bord) transparent;}
+
+/* GALLERY */
+#pg{width:min(520px,88vw);height:min(370px,70vh);top:52px;left:50px;}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;}
+.gitem{aspect-ratio:1;border-radius:5px;overflow:hidden;cursor:pointer;position:relative;background:var(--bg);border:1px solid var(--bord);transition:transform .2s,border-color .2s;}
+.gitem:hover{transform:scale(1.04);border-color:var(--acc);}
+.gitem canvas{width:100%;height:100%;display:block;}
+.gname{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.82);padding:5px 7px;font-size:10px;color:rgba(215,215,235,.9);line-height:1.35;}
+.gfolder{aspect-ratio:1;border-radius:5px;border:1px dashed var(--bord);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:9px;color:var(--dim);transition:border-color .2s,background .2s;}
+.gfolder:hover{border-color:var(--acc);background:rgba(112,112,238,.05);}
+
+/* NOTES */
+#pn{width:min(350px,86vw);height:min(370px,70vh);top:72px;left:200px;}
+.nline{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;color:var(--dim);line-height:1.75;opacity:0;transform:translateY(4px);transition:opacity .5s,transform .5s;}
+.nline.vis{opacity:1;transform:translateY(0);}
+.nline.h{color:var(--txt);font-size:13px;padding:11px 0;}
+.nline.L{color:var(--wh);font-family:var(--mo);font-size:14px;padding:13px 0;}
+
+/* ─── DISCORD: panel ไม่มี live chat อยู่ข้างใน ─── */
+#pd{
+  /* กว้างพอสำหรับ sidebar + main แต่ไม่รวม live */
+  width:min(500px,88vw);
+  height:min(400px,72vh);
+  top:22px;left:22px;
+}
+.dlayout{display:flex;height:calc(100% - 29px);}
+.dsidebar{width:155px;flex-shrink:0;background:#2b2d31;border-right:1px solid rgba(0,0,0,.3);padding:6px 0;overflow-y:auto;}
+.dsname{padding:7px 10px;font-size:11px;font-weight:600;color:#fff;border-bottom:1px solid rgba(0,0,0,.3);margin-bottom:6px;}
+.dch{padding:4px 9px;font-size:11px;color:#949ba4;cursor:pointer;border-radius:3px;margin:0 3px;display:flex;align-items:center;gap:5px;}
+.dch:hover{background:rgba(255,255,255,.05);color:#ccc;}
+.dch.act{background:#404249;color:#fff;}
+/* discord main — เต็มที่ เลื่อนได้ */
+.dmain{flex:1;display:flex;flex-direction:column;background:#313338;min-width:0;}
+.dhead{height:36px;border-bottom:1px solid rgba(0,0,0,.25);display:flex;align-items:center;padding:0 12px;font-size:12px;font-weight:500;color:#fff;flex-shrink:0;}
+.dmsgs{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin;scrollbar-color:#1e1f22 transparent;}
+.dinwrap{padding:6px 12px 8px;flex-shrink:0;}
+.dinput{width:100%;background:#383a40;border:none;border-radius:5px;padding:7px 10px;color:#666;font-size:12px;font-family:var(--th);outline:none;}
+.dmsg{display:flex;gap:8px;align-items:flex-start;padding:2px 0;opacity:0;transform:translateY(3px);transition:opacity .35s,transform .35s;}
+.dmsg.show{opacity:1;transform:translateY(0);}
+.dav{width:26px;height:26px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+.dname{font-size:10px;font-weight:600;margin-bottom:2px;}
+.dtxt{font-size:12px;color:#dcddde;line-height:1.55;}
+
+/* ─── LIVE CHAT: overlay แยกอิสระ ─── */
+#liveov{
+  position:absolute;
+  right:10px;top:22px;
+  width:165px;height:min(400px,72vh);
+  background:rgba(8,6,18,.94);
+  border:1px solid var(--bord);border-radius:8px;
+  display:none;flex-direction:column;z-index:55;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+}
+#liveov.on{display:flex;}
+.livebadge{padding:5px 9px;background:#cc0020;font-size:9px;font-weight:700;letter-spacing:1px;color:#fff;display:flex;align-items:center;gap:5px;flex-shrink:0;border-radius:6px 6px 0 0;}
+.lview{font-size:9px;opacity:.65;margin-left:auto;}
+#livechat{flex:1;overflow:hidden;padding:5px;display:flex;flex-direction:column-reverse;gap:1px;}
+.cmsg{font-size:10px;color:#bbb;line-height:1.45;padding:1px 3px;}
+.cuser{color:#8888ff;font-weight:600;margin-right:3px;}
+
+/* DM */
+#pdm{width:min(370px,86vw);height:min(350px,66vh);top:82px;left:145px;}
+.dmhdr{padding:8px 12px;background:#2b2d31;border-bottom:1px solid rgba(0,0,0,.3);font-size:12px;color:#fff;font-weight:500;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.dmav{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;}
+.dmbody{background:#313338;flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:#1e1f22 transparent;}
+.dmbub{max-width:88%;padding:7px 11px;border-radius:10px;font-size:12px;line-height:1.6;opacity:0;transform:translateY(3px);transition:opacity .35s,transform .35s;background:#3e4047;color:#dcddde;border-bottom-left-radius:3px;}
+.dmbub.show{opacity:1;transform:translateY(0);}
+.dmsnd{font-size:10px;font-weight:600;margin-bottom:3px;}
+.dmtyp{font-size:10px;color:#555;font-style:italic;padding:2px 0;}
+.dmfoot{padding:7px 10px 9px;background:#313338;border-top:1px solid rgba(0,0,0,.2);flex-shrink:0;}
+.dminput{width:100%;background:#383a40;border:none;border-radius:4px;padding:6px 9px;color:#555;font-size:12px;font-family:var(--th);outline:none;}
+
+/* PHOTO VIEWER */
+#photov{position:absolute;inset:0;z-index:130;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:13px;}
+#photov.on{display:flex;}
+#photocanvas{border-radius:5px;max-width:78%;max-height:52%;}
+#photolbl{font-family:var(--mo);font-size:10px;color:var(--dim);}
+#photocap{font-size:12px;color:var(--dim);max-width:290px;text-align:center;line-height:1.7;}
+#photoX{position:absolute;top:13px;right:17px;font-size:20px;color:var(--dim);cursor:pointer;z-index:5;}
+#photoX:hover{color:var(--wh);}
+
+/* NOTIF */
+#notif{
+  position:absolute;bottom:44px;right:10px;
+  background:rgba(14,14,26,.98);border:1px solid var(--bord);border-radius:6px;
+  padding:9px 13px;font-size:12px;color:var(--txt);max-width:230px;
+  z-index:400;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;
+  pointer-events:none;line-height:1.6;
+}
+#notif.on{opacity:1;transform:translateY(0);}
+.nfrom{color:var(--acc);font-size:10px;margin-bottom:3px;}
+
+/* ─── CHOICES: fixed เหนือทุกอย่าง ─── */
+#choices{
+  position:fixed;
+  bottom:18px;left:50%;transform:translateX(-50%);
+  display:none;flex-direction:column;gap:6px;
+  z-index:9000;min-width:260px;max-width:min(420px,86vw);
+}
+#choices.on{display:flex;}
+.cbtn{
+  background:rgba(10,10,22,.97);
+  border:1px solid rgba(80,80,120,.6);
+  border-radius:6px;
+  padding:12px 18px;color:var(--txt);font-size:13px;
+  font-family:var(--th);cursor:pointer;text-align:left;
+  transition:background .15s,border-color .15s,color .15s;line-height:1.5;
+  backdrop-filter:blur(6px);
+  box-shadow:0 4px 20px rgba(0,0,0,.6);
+}
+.cbtn:hover{background:rgba(112,112,238,.16);border-color:var(--acc);color:var(--wh);}
+
+/* ─── NARR: อยู่เหนือ choices เล็กน้อย ─── */
+#narr{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:220px;  /* ระยะห่างจาก choices */
+  width:min(540px,84vw);text-align:center;z-index:8900;pointer-events:none;
+}
+#narrtext{
+  font-size:13px;color:var(--txt);line-height:1.95;
+  opacity:0;transition:opacity .65s;white-space:pre-line;
+  background:rgba(8,8,16,.75);padding:10px 14px;border-radius:6px;
+}
+#narrtext.on{opacity:1;}
+
+/* PART 5 */
+#p5scr{position:absolute;inset:0 0 32px;z-index:58;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+#p5scr.on{display:flex;}
+.lbtn{width:min(330px,80vw);padding:13px 20px;background:rgba(16,16,32,.96);border:1px solid var(--bord);border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color .2s,background .2s;}
+.lbtn:hover{background:rgba(112,112,238,.1);border-color:var(--acc);}
+.lbtn.done{opacity:.35;pointer-events:none;}
+.lbic{font-size:18px;width:22px;flex-shrink:0;}
+.lbtxt{font-size:12px;color:var(--txt);line-height:1.5;}
+.lbsub{font-size:10px;color:var(--dim);margin-top:2px;}
+#p5hdr{font-size:11px;letter-spacing:3px;color:var(--dim);font-family:var(--mo);}
+
+#p5sub{position:absolute;inset:0 0 32px;z-index:68;background:var(--bg);display:none;flex-direction:column;}
+#p5sub.on{display:flex;}
+#p5subhd{padding:13px 18px;border-bottom:1px solid var(--bord);font-size:10px;letter-spacing:2px;color:var(--dim);font-family:var(--mo);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+#p5body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:11px;scrollbar-width:thin;}
+.p5l{font-size:13px;color:var(--txt);line-height:1.85;opacity:0;transition:opacity .55s;}
+.p5l.vis{opacity:1;}
+.p5l.ef{color:rgba(165,160,210,.75);font-size:12px;font-style:italic;}
+.p5l.sys{color:var(--dim);font-size:11px;font-family:var(--mo);letter-spacing:1px;}
+.p5l.chat{color:#8888ee;font-size:11px;}
+#p5nxt{margin:12px 18px 8px;padding:10px;background:rgba(112,112,238,.08);border:1px solid rgba(112,112,238,.2);border-radius:5px;font-size:11px;color:var(--acc);font-family:var(--mo);letter-spacing:2px;cursor:pointer;text-align:center;transition:background .2s;display:none;flex-shrink:0;}
+#p5nxt:hover{background:rgba(112,112,238,.16);}
+
+/* ROOM */
+#roomscr{position:absolute;inset:0 0 32px;z-index:63;background:#040408;display:none;flex-direction:column;}
+#roomscr.on{display:flex;}
+#roomcanvas{position:absolute;inset:0;width:100%;height:100%;}
+/* dialog อยู่ที่ความสูงคงที่ ไม่ชนกับ choices ที่อยู่ fixed */
+#dlgbox{
+  position:absolute;
+  bottom:50px;  /* ห่างจากขอบล่าง desktop */
+  left:50%;transform:translateX(-50%);
+  width:min(500px,87%);
+  background:rgba(4,4,10,.97);border:1px solid rgba(88,78,130,.38);border-radius:8px;
+  padding:14px 18px;z-index:72;opacity:0;transition:opacity .45s;pointer-events:none;
+}
+#dlgbox.on{opacity:1;}
+#dlgspk{font-size:9px;color:rgba(145,135,185,.62);letter-spacing:2px;margin-bottom:6px;font-family:var(--mo);}
+#dlgtxt{font-size:13px;color:var(--wh);line-height:1.88;min-height:1.9em;}
+
+/* PART 7 */
+#p7scr{position:absolute;inset:0 0 32px;z-index:60;background:var(--bg);display:none;flex-direction:column;}
+#p7scr.on{display:flex;}
+.p7dc{display:flex;height:100%;}
+.p7side{width:155px;flex-shrink:0;background:#2b2d31;border-right:1px solid rgba(0,0,0,.3);padding:6px 0;}
+.p7main{flex:1;background:#313338;display:flex;flex-direction:column;min-width:0;}
+.p7head{height:36px;border-bottom:1px solid rgba(0,0,0,.25);display:flex;align-items:center;padding:0 12px;font-size:12px;font-weight:500;color:#fff;flex-shrink:0;}
+.p7msgs{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin;scrollbar-color:#1e1f22 transparent;}
+#p7liveol{width:165px;flex-shrink:0;background:rgba(6,4,16,.9);border-left:1px solid var(--bord);display:flex;flex-direction:column;}
+.p7livebadge{padding:5px 9px;background:#006622;font-size:9px;font-weight:700;letter-spacing:1px;color:#fff;display:flex;align-items:center;gap:5px;flex-shrink:0;}
+#p7lc{flex:1;overflow:hidden;padding:5px;display:flex;flex-direction:column-reverse;gap:1px;}
+
+/* WRITE SCREEN */
+#writescr{
+  position:fixed;inset:0;z-index:850;background:#050510;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;
+}
+#writescr.on{display:flex;}
+#writelbl{color:var(--dim);font-family:var(--mo);font-size:11px;letter-spacing:2px;text-align:center;}
+#writetxt{
+  width:min(460px,86vw);height:110px;
+  background:#14142a;color:#e0e0f4;  /* สีตัวอักษรมองเห็นชัด */
+  border:1px solid var(--bord);border-radius:6px;
+  padding:12px;font-family:var(--th);font-size:13px;
+  resize:none;outline:none;line-height:1.7;
+}
+#writetxt::placeholder{color:#4a4a68;}
+#writetxt:focus{border-color:var(--acc);border-width:1px;}
+#writebtn{padding:10px 26px;background:rgba(112,112,238,.16);color:var(--acc);border:1px solid var(--acc);border-radius:4px;cursor:pointer;font-family:var(--th);font-size:12px;transition:background .2s;}
+#writebtn:hover{background:rgba(112,112,238,.28);}
+
+/* COMMENT WORLD */
+#cmtscr{position:fixed;inset:0;z-index:860;background:#050510;display:none;flex-direction:column;overflow:hidden;}
+#cmtscr.on{display:flex;}
+#cmtflow{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;gap:9px;opacity:.55;}
+#cmtfocus{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.86);z-index:2;}
+#cmtzoom{background:#10101e;border:1px solid var(--bord);padding:22px 28px;border-radius:8px;max-width:80%;text-align:center;box-shadow:0 0 40px rgba(112,112,238,.18);transform:scale(0);transition:transform .9s cubic-bezier(.175,.885,.32,1.275);}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);gap:14px;padding:24px;overflow-y:auto;}
+.stitle{font-family:var(--mo);font-size:clamp(22px,6vw,50px);color:var(--wh);letter-spacing:6px;opacity:0;animation:fu 1.4s .3s ease forwards;}
+.ssub{font-size:clamp(9px,2vw,12px);color:var(--dim);letter-spacing:4px;opacity:0;animation:fu 1s 1.5s ease forwards;}
+.sguide{
+  font-size:clamp(11px,1.8vw,13px);color:var(--txt);text-align:left;
+  max-width:min(500px,86vw);line-height:2.0;
+  opacity:0;animation:fu 1s 2s ease forwards;
+  background:rgba(255,255,255,.04);padding:16px 20px;border-radius:8px;border:1px solid var(--bord);
+}
+.sstart{
+  margin-top:12px;padding:12px 40px;border:1px solid rgba(112,112,238,.5);border-radius:4px;
+  background:rgba(112,112,238,.1);color:var(--wh);font-size:13px;font-family:var(--th);
+  letter-spacing:2px;cursor:pointer;opacity:0;animation:fu .8s 2.8s ease forwards;
+  transition:border-color .2s,background .2s;
+}
+.sstart:hover{border-color:var(--acc);background:rgba(112,112,238,.2);}
+
+/* PART TITLE */
+#ptitle{position:fixed;inset:0;z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .45s;}
+#ptitle.on{opacity:1;}
+.ptpart{font-family:var(--mo);font-size:10px;color:var(--dim);letter-spacing:5px;margin-bottom:10px;}
+.ptname{font-size:clamp(14px,3vw,21px);color:var(--wh);letter-spacing:3px;}
+
+/* ENDING */
+#ending{position:fixed;inset:0;z-index:980;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:36px;}
+#ending.on{display:flex;}
+.etxt{font-size:clamp(13px,2vw,15px);color:var(--txt);line-height:2.3;text-align:center;max-width:500px;white-space:pre-line;opacity:0;}
+.etxt.on{animation:fu 2.4s ease forwards;}
+.esub{font-family:var(--mo);font-size:10px;color:var(--dim);letter-spacing:3px;margin-top:22px;opacity:0;}
+.esub.on{animation:fu 1s 2s ease forwards;}
+.erestart{margin-top:28px;padding:9px 26px;border:1px solid var(--bord);border-radius:4px;background:transparent;color:var(--dim);font-size:11px;font-family:var(--th);cursor:pointer;opacity:0;transition:border-color .2s,color .2s;}
+.erestart.on{animation:fu .8s 3.2s ease forwards;}
+.erestart:hover{border-color:var(--acc);color:var(--wh);}
+
+/* PREVENT EXIT OVERLAY */
+#blockscr{
+  position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.85);
+  display:none;align-items:center;justify-content:center;
+}
+#blockscr.on{display:flex;}
+#blockbox{
+  background:var(--sur);border:1px solid var(--bord);border-radius:8px;
+  padding:28px 32px;max-width:380px;text-align:center;
+}
+#blockbox h3{color:var(--wh);font-size:15px;margin-bottom:10px;}
+#blockbox p{color:var(--txt);font-size:12px;line-height:1.8;margin-bottom:20px;}
+#blockback{padding:9px 24px;background:rgba(112,112,238,.15);color:var(--acc);border:1px solid var(--acc);border-radius:4px;cursor:pointer;font-family:var(--th);font-size:12px;margin-right:10px;}
+#blockexit{padding:9px 24px;background:transparent;color:var(--dim);border:1px solid var(--bord);border-radius:4px;cursor:pointer;font-family:var(--th);font-size:12px;}
+
+@keyframes fu{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glitchanim{0%{filter:none}30%{filter:hue-rotate(80deg) saturate(2.5)}60%{filter:none}80%{filter:brightness(1.5)}100%{filter:none}}
+.glitching{animation:glitchanim .35s steps(1) 3;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:640px){
+  #desktop{width:100vw;height:calc(100svh - 0px);border-radius:0;border:none;}
+  #pg,#pn,#pd,#pdm{width:calc(100vw - 16px)!important;left:8px!important;}
+  #pg,#pn{height:calc(100svh - 160px)!important;top:8px!important;}
+  #pd{height:calc(100svh - 110px)!important;top:8px!important;}
+  #pdm{height:calc(100svh - 140px)!important;top:8px!important;}
+  #liveov{width:calc(100vw - 16px);right:8px;top:8px;height:140px;}
+  .dsidebar{display:none;}
+  #dlgbox{bottom:50px;width:calc(100% - 20px);}
+  #narr{bottom:195px;}
+  #choices{bottom:10px;}
+  .p7dc{flex-direction:column;}
+  .p7side{width:100%;height:auto;display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid rgba(0,0,0,.3);}
+  #p7liveol{width:100%;height:120px;border-left:none;border-top:1px solid var(--bord);}
+}
+@media(max-height:480px){
+  #dlgbox{bottom:40px;}
+  #narr{bottom:170px;}
+  #choices{bottom:6px;}
+  .cbtn{padding:9px 14px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- PREVENT EXIT -->
+<div id="blockscr">
+  <div id="blockbox">
+    <h3>⚠ ออกระหว่างบทสนทนา?</h3>
+    <p>เรื่องราวกำลังดำเนินอยู่<br>ถ้าออกตอนนี้ความคืบหน้าจะหาย<br><br>แน่ใจไหมว่าอยากออก?</p>
+    <button id="blockback" onclick="resumeGame()">◀ กลับไปเล่น</button>
+    <button id="blockexit" onclick="location.reload()">ออกจริงๆ</button>
+  </div>
+</div>
+
+<!-- FADE -->
+<div id="fade"></div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="stitle">FPONGPITAK</div>
+  <div class="ssub">13 VIEWS — AN INTERACTIVE STORY</div>
+  <div class="sguide">
+    <b style="color:#ff7070">⚠ คำเตือน</b><br>
+    เกมนี้มีเนื้อหาเกี่ยวกับความกดดัน ความเหนื่อยล้าทางจิตใจ และการตั้งคำถามกับตัวเอง<br><br>
+    <b style="color:var(--acc)">วิธีเล่น</b><br>
+    🖱 คลิกไอคอนบนหน้าจอตามลำดับเพื่อดำเนินเรื่อง<br>
+    📖 อ่านข้อความช้าๆ — เกมนี้ไม่รีบ ไม่มี timer<br>
+    🔴 ปุ่ม <b style="color:#ff5f57">✕</b> ที่หน้าต่างใช้ปิดแอปในเกม (ไม่ใช่ออกจากเกม)<br>
+    💬 เมื่อมีปุ่มตัวเลือกปรากฏ กดเพื่อดำเนินเรื่องต่อ<br>
+    🎧 ใช้หูฟังเพื่อประสบการณ์ที่ดีที่สุด<br><br>
+    <span style="color:var(--dim);font-size:11px;">ใช้เวลาประมาณ 30-40 นาที</span>
+  </div>
+  <button class="sstart" onclick="startGame()">▶ เริ่มเล่น</button>
+</div>
+
+<!-- PART TITLE -->
+<div id="ptitle"><div class="ptpart" id="ptpart"></div><div class="ptname" id="ptname"></div></div>
+
+<div id="screen">
+ <div id="desktop">
+  <div id="wallpaper"></div>
+  <div id="obsdot"><span class="obsblink"></span> LIVE</div>
+
+  <!-- icons -->
+  <div class="icon locked" id="ic-gallery" style="top:26px;left:22px">
+    <div class="ico" style="background:linear-gradient(135deg,#24243a,#342448)">🖼️</div>
+    <span class="lbl">Gallery</span>
+  </div>
+  <div class="icon locked" id="ic-notes" style="top:26px;left:104px">
+    <div class="ico" style="background:linear-gradient(135deg,#2a2618,#3a3618)">📝</div>
+    <span class="lbl">Notes</span>
+  </div>
+  <div class="icon locked" id="ic-discord" style="top:26px;left:186px">
+    <div class="ico" style="background:linear-gradient(135deg,#181838,#202258)">💬</div>
+    <span class="lbl">Discord</span>
+  </div>
+  <div class="icon locked" id="ic-obs" style="top:26px;left:268px">
+    <div class="ico" style="background:linear-gradient(135deg,#162616,#163c1a)">⚫</div>
+    <span class="lbl">OBS</span>
+  </div>
+
+  <!-- GALLERY -->
+  <div id="pg" class="panel">
+    <div class="tbar"><div class="wb r" onclick="closePanelSafe('pg')"></div><div class="wb y"></div><div class="wb g"></div><span class="ptl">Gallery — รูปถ่าย</span></div>
+    <div class="pbody"><div class="ggrid" id="ggrid"></div></div>
+  </div>
+
+  <!-- NOTES -->
+  <div id="pn" class="panel">
+    <div class="tbar"><div class="wb r" onclick="closePanelSafe('pn')"></div><div class="wb y"></div><div class="wb g"></div><span class="ptl">Notes</span></div>
+    <div class="pbody" id="notebody"></div>
+  </div>
+
+  <!-- DISCORD (ไม่มี live chat อยู่ข้างใน) -->
+  <div id="pd" class="panel">
+    <div class="tbar"><div class="wb r" onclick="closePanelSafe('pd')"></div><div class="wb y"></div><div class="wb g"></div><span class="ptl">Discord</span></div>
+    <div class="dlayout">
+      <div class="dsidebar">
+        <div class="dsname">🎮 แก๊งเก่า</div>
+        <div class="dch act"># general</div>
+        <div class="dch"># gaming</div>
+        <div class="dch" style="margin-top:12px;color:var(--mut);font-size:10px;">— VOICE —</div>
+        <div class="dch">🔊 Live</div>
+      </div>
+      <div class="dmain">
+        <div class="dhead"># general</div>
+        <div class="dmsgs" id="dmsgs"></div>
+        <div class="dinwrap"><input class="dinput" placeholder="ส่งข้อความ..." readonly></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CHAT: overlay แยก ไม่บัง discord -->
+  <div id="liveov">
+    <div class="livebadge"><span class="obsblink"></span> LIVE <span class="lview" id="lviewcnt">12,482 ดู</span></div>
+    <div id="livechat"></div>
+  </div>
+
+  <!-- DM -->
+  <div id="pdm" class="panel">
+    <div class="tbar"><div class="wb r" onclick="closePanelSafe('pdm')"></div><div class="wb y"></div><div class="wb g"></div><span class="ptl" id="dmtitle">DM</span></div>
+    <div class="dmhdr"><div class="dmav" id="dmav">P</div><span id="dmwho">ปริม</span></div>
+    <div class="dmbody" id="dmbody"></div>
+    <div class="dmfoot"><input class="dminput" placeholder="ส่งข้อความ..." readonly></div>
+  </div>
+
+  <!-- PART 5 -->
+  <div id="p5scr">
+    <div id="p5hdr">PART 5 — WHAT DID YOU LOSE?</div>
+    <div style="display:flex;flex-direction:column;gap:11px;width:min(340px,82vw);">
+      <div class="lbtn" id="lb1" onclick="listenTo(1)"><span class="lbic">💬</span><div><div class="lbtxt">▶ ฟังเสียงคนดู</div><div class="lbsub">live chat จาก stream</div></div></div>
+      <div class="lbtn done" id="lb2" onclick="listenTo(2)"><span class="lbic">👥</span><div><div class="lbtxt">▶ ฟังเสียงเพื่อน</div><div class="lbsub">กาย, ลุงเป็ด, ปริม</div></div></div>
+      <div class="lbtn done" id="lb3" onclick="listenTo(3)"><span class="lbic">🎙️</span><div><div class="lbtxt">▶ ฟังเสียงตัวเอง</div><div class="lbsub">ความทรงจำ</div></div></div>
+    </div>
+  </div>
+  <div id="p5sub">
+    <div id="p5subhd"><span id="p5stitle">เสียงคนดู</span><span style="font-size:10px;color:var(--mut)">LISTEN</span></div>
+    <div id="p5body"></div>
+    <div id="p5nxt" onclick="p5next()">▶ NEXT</div>
+  </div>
+
+  <!-- ROOM (Part 4 & 6) -->
+  <div id="roomscr">
+    <canvas id="roomcanvas"></canvas>
+    <div id="dlgbox"><div id="dlgspk">เด็กเอฟ (อดีต)</div><div id="dlgtxt"></div></div>
+  </div>
+
+  <!-- PART 7 -->
+  <div id="p7scr">
+    <div class="p7dc">
+      <div class="p7side">
+        <div class="dsname">🎮 แก๊งเก่า</div>
+        <div class="dch act"># general</div>
+        <div class="dch"># gaming</div>
+        <div class="dch" style="margin-top:12px;color:var(--mut);font-size:10px;">— VOICE —</div>
+        <div class="dch">🔊 Live</div>
+      </div>
+      <div class="p7main">
+        <div class="p7head"># general</div>
+        <div class="p7msgs" id="p7msgs"></div>
+        <div class="dinwrap"><input class="dinput" placeholder="ส่งข้อความ..." readonly></div>
+      </div>
+      <div id="p7liveol">
+        <div class="p7livebadge"><span style="width:5px;height:5px;border-radius:50%;background:#4ade80;display:block;flex-shrink:0;"></span> BACK LIVE</div>
+        <div id="p7lc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO -->
+  <div id="photov"><span id="photoX" onclick="closePhoto()">✕</span><canvas id="photocanvas" width="340" height="230"></canvas><div id="photolbl"></div><div id="photocap"></div></div>
+
+  <!-- NOTIF -->
+  <div id="notif"><div class="nfrom" id="nfrom"></div><div id="nmsg"></div></div>
+
+  <!-- TASKBAR -->
+  <div id="taskbar">
+    <span style="font-size:10px;color:var(--mut)">⊞</span>
+    <div id="obsdot"><span class="obsblink"></span> LIVE</div>
+    <span class="tbtime" id="clock"></span>
+  </div>
+ </div>
+</div>
+
+<!-- NARR & CHOICES — fixed layer -->
+<div id="narr"><div id="narrtext"></div></div>
+<div id="choices"></div>
+
+<!-- WRITE -->
+<div id="writescr">
+  <div id="writelbl">SYSTEM — เขียนถึงตัวคุณในอนาคต</div>
+  <textarea id="writetxt" placeholder="พิมพ์อะไรก็ได้… ไม่มีถูกหรือผิด"></textarea>
+  <button id="writebtn" onclick="submitWrite()">ส่ง →</button>
+</div>
+
+<!-- COMMENT -->
+<div id="cmtscr">
+  <div id="cmtflow"></div>
+  <div id="cmtfocus"><div id="cmtzoom"><div style="font-size:14px;color:var(--wh);line-height:1.7;">"สู้ๆนะครับพี่เอฟ<br>คลิปพี่สนุกตลอดเลยครับ"</div></div></div>
+</div>
+
+<!-- ENDING -->
+<div id="ending">
+  <div class="etxt" id="etxt"></div>
+  <div class="esub" id="esub"></div>
+  <button class="erestart" id="erestart" onclick="location.reload()">▶ เล่นใหม่</button>
+</div>
+
+<script>
+// ════════════════════════════════
+// AUDIO
+// ════════════════════════════════
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+function T(f,d,type='sine',v=.08,dl=0){
+  try{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+    o.type=type;o.frequency.value=f;const s=AC.currentTime+dl;
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.015);
+    g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.06);}catch(e){}}
+const sfxN=()=>{T(880,.07,'sine',.07);T(1200,.05,'sine',.05,.1);};
+const sfxC=()=>T(200,.04,'square',.04);
+const sfxTy=()=>T(255+Math.random()*85,.025,'square',.025);
+const sfxHb=()=>{T(70,.1,'sine',.13);T(60,.15,'sine',.1,.17);};
+const sfxEm=()=>{T(390,.5,'sine',.05);T(494,.5,'sine',.035,.4);T(390,.7,'sine',.04,.8);};
+
+let loG=null,loOs=[];
+function startLofi(){
+  if(loG)return;loG=AC.createGain();loG.gain.value=0;loG.connect(AC.destination);
+  [261.63,329.63,392].forEach((f,i)=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=i?'triangle':'sine';o.frequency.value=f;g.gain.value=i?.04:.13;
+    o.connect(g);g.connect(loG);o.start();loOs.push(o);
+  });
+  loG.gain.linearRampToValueAtTime(.12,AC.currentTime+3.5);
+  let pi=setInterval(()=>{
+    if(!loG)return clearInterval(pi);
+    const fs=[261,392,523,330],f=fs[Math.floor(Math.random()*4)];
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(loG);
+    g.gain.setValueAtTime(.065,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.9);
+    o.start();o.stop(AC.currentTime+1.05);
+  },520+Math.random()*280);
+}
+function stopLofi(q=false){
+  if(!loG)return;loG.gain.linearRampToValueAtTime(0,AC.currentTime+(q?.5:2.5));
+  setTimeout(()=>{loOs.forEach(o=>{try{o.stop()}catch(e){}});loOs=[];loG=null;},(q?1:3)*1000);
+}
+let fanSrc=null;
+function startFan(){
+  if(fanSrc)return;try{
+    const buf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1);
+    fanSrc=AC.createBufferSource();fanSrc.buffer=buf;fanSrc.loop=true;
+    const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=330;
+    const g=AC.createGain();g.gain.value=.02;
+    fanSrc.connect(f);f.connect(g);g.connect(AC.destination);fanSrc.start();
+  }catch(e){}}
+let hbInt=null;
+function startHb(){if(hbInt)return;hbInt=setInterval(sfxHb,920);}
+function stopHb(){if(hbInt){clearInterval(hbInt);hbInt=null;}}
+
+// ════════════════════════════════
+// CLOCK
+// ════════════════════════════════
+const fmtC=()=>{const n=new Date();return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');};
+document.getElementById('clock').textContent=fmtC();setInterval(()=>document.getElementById('clock').textContent=fmtC(),1000);
+
+// ════════════════════════════════
+// FADE
+// ════════════════════════════════
+const fadeEl=document.getElementById('fade');
+fadeEl.style.opacity='1';
+function reveal(){fadeEl.style.transition='opacity .9s ease';fadeEl.style.opacity='0';}
+function blackout(cb,dur=700){
+  fadeEl.style.transition=`opacity ${dur/1000}s ease`;
+  fadeEl.style.opacity='1';if(cb)setTimeout(cb,dur+60);
+}
+
+// ════════════════════════════════
+// NOTIF
+// ════════════════════════════════
+let nfT=null;
+function showNotif(from,msg,dur=6000){
+  sfxN();document.getElementById('nfrom').textContent=from;document.getElementById('nmsg').textContent=msg;
+  const el=document.getElementById('notif');el.classList.add('on');
+  if(nfT)clearTimeout(nfT);nfT=setTimeout(()=>el.classList.remove('on'),dur);
+}
+
+// ════════════════════════════════
+// PART TITLE
+// ════════════════════════════════
+function showPT(part,name,cb){
+  document.getElementById('ptpart').textContent=part;document.getElementById('ptname').textContent=name;
+  const el=document.getElementById('ptitle');el.classList.add('on');
+  setTimeout(()=>{el.classList.remove('on');if(cb)setTimeout(cb,550);},2700);
+}
+
+// ════════════════════════════════
+// CHOICES
+// ════════════════════════════════
+function showChoices(arr){
+  const c=document.getElementById('choices');c.innerHTML='';
+  arr.forEach(a=>{
+    const b=document.createElement('button');b.className='cbtn';b.textContent=a.label;
+    b.onclick=()=>{sfxC();c.classList.remove('on');if(a.cb)a.cb();};c.appendChild(b);
+  });c.classList.add('on');
+}
+function hideChoices(){document.getElementById('choices').classList.remove('on');}
+
+// ════════════════════════════════
+// NARR
+// ════════════════════════════════
+let narrT=null;
+function showNarr(txt,dur=7000){
+  document.getElementById('narrtext').textContent=txt;
+  document.getElementById('narrtext').classList.add('on');
+  if(narrT)clearTimeout(narrT);if(dur>0)narrT=setTimeout(hideNarr,dur);
+}
+function hideNarr(){document.getElementById('narrtext').classList.remove('on');if(narrT)clearTimeout(narrT);}
+
+// ════════════════════════════════
+// PANELS
+// ════════════════════════════════
+let G_blockClose=false; // ป้องกันปิด panel ระหว่างบทสนทนา
+
+function openPanel(id){sfxC();document.getElementById(id).classList.add('open');}
+function closePanel(id){sfxC();document.getElementById(id).classList.remove('open');}
+function closePanelSafe(id){
+  if(G_blockClose){
+    document.getElementById('blockscr').classList.add('on');
+    return;
+  }
+  closePanel(id);
+}
+
+function resumeGame(){
+  document.getElementById('blockscr').classList.remove('on');
+}
+
+// ════════════════════════════════
+// PREVENT PAGE EXIT during story
+// ════════════════════════════════
+let G_inStory=false;
+window.addEventListener('beforeunload',e=>{
+  if(G_inStory){e.preventDefault();e.returnValue='';return '';}
+});
+
+// ════════════════════════════════
+// DRAW PHOTOS
+// ════════════════════════════════
+function drawPhoto(cv,type){
+  const ctx=cv.getContext('2d'),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+  const grain=()=>{for(let i=0;i<w*h*.2;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.038})`;ctx.fillRect(Math.random()*w,Math.random()*h,1,1);}};
+  if(type==='gay'){
+    ctx.fillStyle='#1a1208';ctx.fillRect(0,0,w,h);ctx.fillStyle='#221a0c';ctx.fillRect(0,h*.45,w,h*.55);
+    ctx.fillStyle='#2a2010';ctx.fillRect(w*.06,h*.48,w*.36,h*.4);
+    ctx.fillStyle='#c84800';ctx.fillRect(w*.64,h*.54,w*.05,h*.11);
+    ctx.fillStyle='#8a7860';ctx.beginPath();ctx.arc(w*.5,h*.3,w*.1,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#201020';ctx.beginPath();ctx.arc(w*.5,h*.3,w*.1,Math.PI,0);ctx.fill();ctx.fillRect(w*.4,h*.2,w*.2,h*.1);
+    ctx.fillStyle='#201020';ctx.fillRect(w*.445,h*.268,w*.022,w*.008);ctx.fillRect(w*.533,h*.268,w*.022,w*.008);
+    ctx.strokeStyle='#d06848';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(w*.5,h*.34,w*.042,.1,Math.PI-.1);ctx.stroke();
+    ctx.fillStyle='#5a4830';ctx.fillRect(w*.36,h*.46,w*.28,h*.3);grain();
+  } else if(type==='uncle'){
+    ctx.fillStyle='#100c18';ctx.fillRect(0,0,w,h);ctx.fillStyle='#181428';ctx.fillRect(0,h*.5,w,h*.5);
+    ctx.fillStyle='#7a6858';ctx.beginPath();ctx.arc(w*.5,h*.3,w*.1,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#281838';ctx.beginPath();ctx.arc(w*.5,h*.3,w*.1,Math.PI,0);ctx.fill();
+    ctx.strokeStyle='#382848';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(w*.457,h*.285,w*.028,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(w*.543,h*.285,w*.028,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(w*.485,h*.285);ctx.lineTo(w*.515,h*.285);ctx.stroke();
+    ctx.strokeStyle='#c07848';ctx.lineWidth=2;ctx.beginPath();ctx.arc(w*.5,h*.335,w*.032,.1,Math.PI-.1);ctx.stroke();
+    ctx.fillStyle='#5a4838';ctx.fillRect(w*.36,h*.46,w*.28,h*.3);ctx.fillStyle='rgba(16,12,24,.18)';ctx.fillRect(0,0,w,h);grain();
+  } else if(type==='primef'){
+    ctx.fillStyle='#080c14';ctx.fillRect(0,0,w,h);ctx.fillStyle='#0e121c';ctx.fillRect(0,h*.55,w,h*.45);
+    ctx.fillStyle='#687888';ctx.beginPath();ctx.arc(w*.22,h*.36,w*.08,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#283848';ctx.beginPath();ctx.arc(w*.22,h*.36,w*.08,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#182838';ctx.fillRect(w*.16,h*.31,w*.046,w*.07);ctx.fillStyle='#283848';ctx.fillRect(w*.09,h*.48,w*.26,h*.3);
+    ctx.fillStyle='rgba(88,98,114,.75)';ctx.beginPath();ctx.arc(w*.73,h*.38,w*.075,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(38,46,62,.85)';ctx.fillRect(w*.58,h*.46,w*.28,h*.24);
+    ctx.fillStyle='#182028';ctx.fillRect(w*.44,h*.56,w*.44,h*.04);grain();
+  } else if(type==='room13'){
+    ctx.fillStyle='#0a0810';ctx.fillRect(0,0,w,h);
+    const gl=ctx.createLinearGradient(w*.66,0,w,0);gl.addColorStop(0,'rgba(190,110,35,0)');gl.addColorStop(1,'rgba(190,110,35,.13)');ctx.fillStyle=gl;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#181420';ctx.fillRect(w*.04,h*.4,w*.92,h*.052);
+    ctx.fillStyle='#0c0a16';ctx.fillRect(w*.26,h*.08,w*.48,h*.34);ctx.fillStyle='#14122a';ctx.fillRect(w*.28,h*.1,w*.44,h*.3);
+    const sg=ctx.createRadialGradient(w*.5,h*.25,0,w*.5,h*.25,w*.23);sg.addColorStop(0,'rgba(36,36,96,.5)');sg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='rgba(155,150,205,.68)';ctx.font=`bold ${Math.floor(w*.029)}px monospace`;ctx.fillText('13 views',w*.355,h*.265);grain();
+  }
+}
+
+// ════════════════════════════════
+// GALLERY
+// ════════════════════════════════
+const PHOTOS=[
+  {id:'กาย',type:'gay',cap:'"วันที่ยังหัวเราะง่าย"'},
+  {id:'ลุงเป็ด',type:'uncle',cap:'"คนที่ชอบด่าเวลาห่วง"'},
+  {id:'ปริม & เอฟ',type:'primef',cap:'"คนที่คอยดูทุกคนอยู่ตลอด"'},
+  {id:'ห้องเก่า',type:'room13',cap:'"13 views"',special:true},
+];
+function buildGallery(){
+  const grid=document.getElementById('ggrid');grid.innerHTML='';
+  PHOTOS.forEach(p=>{
+    const item=document.createElement('div');item.className='gitem';
+    const c=document.createElement('canvas');c.width=120;c.height=100;drawPhoto(c,p.type);item.appendChild(c);
+    const lbl=document.createElement('div');lbl.className='gname';lbl.textContent=p.id;item.appendChild(lbl);
+    item.onclick=()=>openPhoto(p);grid.appendChild(item);
+  });
+  const f=document.createElement('div');f.className='gfolder';
+  f.innerHTML='<span style="font-size:22px">📁</span><span>draft</span>';
+  f.onclick=()=>{sfxC();showNarr('cursor ค้างอยู่ที่ folder นี้\nแต่ยังไม่พร้อมเปิด…',4500);};grid.appendChild(f);
+}
+function openPhoto(p){
+  sfxC();const c=document.getElementById('photocanvas');c.width=340;c.height=230;drawPhoto(c,p.type);
+  document.getElementById('photolbl').textContent=p.id;document.getElementById('photocap').textContent=p.cap;
+  document.getElementById('photov').classList.add('on');
+  if(p.special){setTimeout(()=>{T(440,.3,'sine',.05);setTimeout(()=>T(500,.3,'sine',.04),350);showNarr('"มีคนดูด้วยครับ…"\n"13 คนเลย"',6500);},900);}
+}
+function closePhoto(){sfxC();document.getElementById('photov').classList.remove('on');}
+
+// ════════════════════════════════
+// NOTES
+// ════════════════════════════════
+const NOTES=[
+  {t:'"ถ้าคลิปนี้ถึงหมื่นวิว จะซื้อไมค์ใหม่"',c:''},
+  {t:'"อยากทำคลิปให้คนหัวเราะทุกวัน"',c:''},
+  {t:'"วันนึงจะซื้อบ้านให้แม่"',c:''},
+  {t:'"อยากให้เพื่อนอยู่ด้วยกันไปนานๆ"',c:''},
+  {t:'"พัก 1 วัน คนจะลืมไหม"',c:'h'},
+  {t:'"ทำไมผมหยุดอ่านเม้นไม่ได้"',c:'h'},
+  {t:'"ช่วงนี้รู้สึกเหนื่อยแปลกๆ"',c:'h'},
+  {t:'"พี่ๆจะรำคาญผมไหมวะ"',c:'h'},
+  {t:'"ผมเหนื่อย"',c:'L'},
+];
+function buildNotes(){
+  const b=document.getElementById('notebody');b.innerHTML='';
+  NOTES.forEach((n,i)=>{
+    const d=document.createElement('div');d.className='nline'+(n.c==='h'?' h':n.c==='L'?' L':'');d.textContent=n.t;b.appendChild(d);
+    setTimeout(()=>{d.classList.add('vis');if(i>=4)sfxTy();},500+i*600);
+  });
+}
+
+// ════════════════════════════════
+// DISCORD HELPERS
+// ════════════════════════════════
+const MI={
+  'กาย':    {color:'#f5a523',bg:'#7a5010'},
+  'ลุงเป็ด': {color:'#4ade80',bg:'#14521e'},
+  'ปริม':   {color:'#818cf8',bg:'#302882'},
+  'เอฟ':    {color:'#cbd5e1',bg:'#283040'},
+};
+function addMsg(con,who,txt){
+  sfxTy();const info=MI[who]||{color:'#aaa',bg:'#444'};
+  const d=document.createElement('div');d.className='dmsg';
+  d.innerHTML=`<div class="dav" style="background:${info.bg}">${who[0]}</div><div><div class="dname" style="color:${info.color}">${who}</div><div class="dtxt">${txt}</div></div>`;
+  con.appendChild(d);setTimeout(()=>d.classList.add('show'),40);con.scrollTop=con.scrollHeight;
+}
+
+// live chat
+const LIVEMSGS=[
+  ['มาแล้วววว🔥','boom'],['คิดถึงแก๊งนี้มาก','fan1'],['ฟีลยุค HoN','retro'],
+  ['เจ้าชายรัชดา','sarinee'],['ชอบตอนเล่นด้วยกัน','love'],['พี่เอฟพักบ้างนะ','care'],
+  ['ดูเหนื่อยจริงช่วงนี้','notice'],['ทำไมพูดแรงๆกับพี่เอฟ','anon1'],
+  ['ฟังแล้วอึดอัด','anon2'],['สงสารพี่เอฟ','fan2'],['เหมือนรุมด่า','anon3'],
+  ['พี่เป็ดแรงไป','cmt1'],['กายพูดแรง','cmt2'],['ฟังแล้วเหนื่อยแทน','emp'],
+  ['พี่เอฟดูเกรงใจ','obs1'],['เหมือนฝืนยิ้ม','obs2'],['คิดถึงพี่เอฟคนเดิม','nostal'],
+];
+let liveInt=null,liveIdx=0;
+function startLive(){
+  if(liveInt)return;
+  liveInt=setInterval(()=>{
+    if(liveIdx>=LIVEMSGS.length)liveIdx=7;
+    const[txt,user]=LIVEMSGS[liveIdx++];
+    const d=document.createElement('div');d.className='cmsg';d.innerHTML=`<span class="cuser">${user}</span>${txt}`;
+    const lc=document.getElementById('livechat');lc.prepend(d);while(lc.children.length>12)lc.removeChild(lc.lastChild);
+  },1200);
+}
+function stopLive(){if(liveInt){clearInterval(liveInt);liveInt=null;}}
+
+// ════════════════════════════════
+// DM HELPERS
+// ════════════════════════════════
+function openDM(name,color,init,msgs,cb){
+  document.getElementById('dmtitle').textContent='DM — '+name;
+  document.getElementById('dmwho').textContent=name;
+  const av=document.getElementById('dmav');av.style.background=color;av.textContent=init;
+  const body=document.getElementById('dmbody');body.innerHTML='';
+  openPanel('pdm');
+  let d=600;
+  msgs.forEach(m=>{
+    setTimeout(()=>{
+      const div=document.createElement('div');div.className='dmbub';
+      const info=MI[m.who]||{color:'#aaa'};
+      div.innerHTML=`<div class="dmsnd" style="color:${info.color}">${m.who}</div>${m.text}`;
+      body.appendChild(div);setTimeout(()=>div.classList.add('show'),50);body.scrollTop=body.scrollHeight;
+    },d);d+=1200;
+  });
+  if(cb)setTimeout(cb,d+1000);
+}
+function addDMBub(who,text,delay=0,cb=null){
+  const body=document.getElementById('dmbody');
+  setTimeout(()=>{
+    const ind=document.createElement('div');ind.className='dmtyp';ind.textContent=who+' กำลังพิมพ์…';body.appendChild(ind);body.scrollTop=body.scrollHeight;
+    setTimeout(()=>{
+      try{body.removeChild(ind);}catch(e){}
+      const div=document.createElement('div');div.className='dmbub';
+      const info=MI[who]||{color:'#aaa'};
+      div.innerHTML=`<div class="dmsnd" style="color:${info.color}">${who}</div>${text}`;
+      body.appendChild(div);setTimeout(()=>div.classList.add('show'),50);body.scrollTop=body.scrollHeight;sfxTy();if(cb)cb();
+    },2200);
+  },delay);
+}
+
+// ════════════════════════════════
+// ROOM CANVAS
+// ════════════════════════════════
+let rAnimId=null;
+function drawRoom(cv){
+  cv.width=cv.offsetWidth||900;cv.height=cv.offsetHeight||560;
+  const ctx=cv.getContext('2d');
+  function frame(t){
+    const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='#050510';ctx.fillRect(0,0,w,h);
+    const pulse=Math.sin(t*.0008)*.022+.15;
+    const wl=ctx.createLinearGradient(w*.64,0,w,0);wl.addColorStop(0,'rgba(195,115,38,0)');wl.addColorStop(1,`rgba(195,115,38,${pulse})`);ctx.fillStyle=wl;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#090816';ctx.fillRect(0,0,w,h*.52);ctx.fillStyle='#0d0b18';ctx.fillRect(0,h*.52,w,h*.48);
+    ctx.fillStyle='#181526';ctx.fillRect(w*.05,h*.5,w*.84,h*.055);ctx.strokeStyle='#22203a';ctx.lineWidth=1;ctx.strokeRect(w*.05,h*.5,w*.84,h*.055);
+    ctx.fillStyle='#111020';ctx.fillRect(w*.07,h*.555,w*.04,h*.24);ctx.fillRect(w*.8,h*.555,w*.04,h*.24);
+    ctx.fillStyle='#0a0816';ctx.fillRect(w*.27,h*.13,w*.46,h*.39);ctx.fillStyle='#10102c';ctx.fillRect(w*.29,h*.15,w*.42,h*.35);
+    const sg=ctx.createRadialGradient(w*.5,h*.32,0,w*.5,h*.32,w*.21);sg.addColorStop(0,'rgba(32,30,88,.52)');sg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='rgba(135,130,196,.65)';ctx.font=`${Math.max(10,Math.floor(w*.022))}px monospace`;ctx.fillText('Uploading…',w*.355,h*.295);
+    ctx.fillStyle='rgba(96,90,155,.5)';ctx.font=`${Math.max(9,Math.floor(w*.016))}px monospace`;ctx.fillText('3%',w*.47,h*.35);
+    ctx.fillStyle='#1c1828';ctx.fillRect(w*.1,h*.31,w*.022,h*.21);ctx.beginPath();ctx.arc(w*.111,h*.31,w*.018,Math.PI,0);ctx.fillStyle='#281e3e';ctx.fill();
+    ctx.save();ctx.translate(w*.858,h*.27);ctx.rotate(t*.0022);for(let i=0;i<3;i++){ctx.rotate(Math.PI*2/3);ctx.fillStyle='rgba(36,30,54,.88)';ctx.beginPath();ctx.ellipse(0,-w*.036,w*.012,w*.036,0,0,Math.PI*2);ctx.fill();}ctx.restore();
+    ctx.beginPath();ctx.arc(w*.858,h*.27,w*.027,0,Math.PI*2);ctx.strokeStyle='#261e3c';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#c04600';ctx.fillRect(w*.73,h*.44,w*.042,h*.07);
+    const ey=h*.4;ctx.fillStyle='#6a5a48';ctx.beginPath();ctx.arc(w*.49,ey,w*.052,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1e1628';ctx.beginPath();ctx.arc(w*.49,ey,w*.052,Math.PI,0);ctx.fill();ctx.fillRect(w*.443,ey-w*.052,w*.094,w*.038);ctx.fillStyle='#5a4838';ctx.fillRect(w*.43,ey+w*.05,w*.12,h*.15);
+    ctx.strokeStyle='#2c2446';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(w*.49,ey,w*.056,Math.PI*1.2,Math.PI*1.8);ctx.stroke();ctx.fillStyle='#2c2446';ctx.beginPath();ctx.arc(w*.448,ey+w*.01,5,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<1500;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.01})`;ctx.fillRect(Math.random()*w,Math.random()*h,1,1);}
+    for(let y=0;y<h;y+=4){ctx.fillStyle='rgba(0,0,0,.06)';ctx.fillRect(0,y,w,1);}
+    rAnimId=requestAnimationFrame(t2=>frame(t2));
+  }
+  requestAnimationFrame(t=>frame(t));
+}
+function stopRoom(){if(rAnimId){cancelAnimationFrame(rAnimId);rAnimId=null;}}
+
+// dialog queue
+let dlgQ=[],dlgRun=false;
+function qDlg(text,dur=4500,cb=null){dlgQ.push({text,dur,cb});if(!dlgRun)runDlg();}
+function runDlg(){
+  if(!dlgQ.length){dlgRun=false;return;}dlgRun=true;
+  const{text,dur,cb}=dlgQ.shift();
+  const box=document.getElementById('dlgbox'),el=document.getElementById('dlgtxt');
+  box.classList.remove('on');
+  setTimeout(()=>{el.textContent=text;box.classList.add('on');T(415,.04,'sine',.04);setTimeout(()=>{if(cb)cb();runDlg();},dur);},350);
+}
+function clearDlg(){dlgQ=[];dlgRun=false;document.getElementById('dlgbox').classList.remove('on');}
+function setDlg(txt){document.getElementById('dlgtxt').textContent=txt;document.getElementById('dlgbox').classList.add('on');}
+
+// ════════════════════════════════
+// GAME STATE
+// ════════════════════════════════
+let G={part:0,gallDone:false,notesDone:false};
+
+// ════════════════════════════════
+// PART 1
+// ════════════════════════════════
+function startPart1(){
+  G_inStory=true;
+  showPT('PART 1','BEFORE LIVE',()=>{
+    document.getElementById('desktop').style.display='block';
+    setTimeout(()=>reveal(),100);
+    startLofi();startFan();
+
+    const icG=document.getElementById('ic-gallery');
+    const icN=document.getElementById('ic-notes');
+    const icD=document.getElementById('ic-discord');
+
+    icG.classList.remove('locked');icG.classList.add('pulse');
+    setTimeout(()=>showNarr('cursor ค่อยๆเลื่อนไปที่ Gallery…',5000),2500);
+
+    icG.onclick=()=>{
+      if(G.gallDone)return openPanel('pg');
+      icG.classList.remove('pulse');buildGallery();openPanel('pg');
+      setTimeout(()=>{
+        showNotif('ปริม','เอฟ มาจะไลฟ์ละ',6000);
+        setTimeout(()=>{
+          icN.classList.remove('locked');icN.classList.add('pulse');
+          showNarr('มีข้อความจากปริม…\nแต่ cursor กลับเลื่อนไปที่ Notes',5500);
+          G.gallDone=true;
+        },6000);
+      },7000);
+    };
+
+    icN.onclick=()=>{
+      if(!G.gallDone){showNarr('เปิด Gallery ก่อนนะครับ…',3000);return;}
+      if(G.notesDone)return openPanel('pn');
+      icN.classList.remove('pulse');openPanel('pn');buildNotes();
+      const dur=NOTES.length*600+4000;
+      setTimeout(()=>{
+        stopLofi(true);
+        showNotif('กาย','มึงจะเข้าไหม คนรอเต็มละ',6000);
+        setTimeout(()=>showNotif('ลุงเป็ด','เอฟ รีบมา',6000),4000);
+        setTimeout(()=>{
+          icD.classList.remove('locked');icD.classList.add('pulse');
+          showNarr('cursor ค่อยๆเลื่อนไปที่ Discord…',5000);G.notesDone=true;
+        },7500);
+      },dur);
+    };
+
+    icD.onclick=()=>{
+      if(!G.notesDone){showNarr('อ่าน Notes ก่อนนะครับ…',3000);return;}
+      if(G.part>=2)return;icD.classList.remove('pulse');startPart2();
+    };
+    document.getElementById('ic-obs').onclick=()=>showNarr('OBS ยังไม่ได้เปิด…',3000);
+  });
+}
+
+// ════════════════════════════════
+// PART 2 — THE STREAM
+// ════════════════════════════════
+function startPart2(){
+  G.part=2;hideChoices();hideNarr();closePanel('pg');closePanel('pn');
+  G_blockClose=true;  // ป้องกัน close panel ระหว่าง stream
+
+  blackout(()=>{
+    showPT('PART 2','THE STREAM',()=>{
+      setTimeout(()=>reveal(),100);
+      openPanel('pd');
+      document.getElementById('obsdot').classList.add('on');
+      startLofi();startFan();
+
+      const con=document.getElementById('dmsgs');con.innerHTML='';
+
+      const pre=[
+        {w:'กาย',txt:'เห็ยยย ได้ยินไหม เสียงแตกเหมือนเดิมเลย 555',d:3000},
+        {w:'ลุงเป็ด',txt:'ไมค์มึงใกล้พังแล้วนะ',d:2800},
+        {w:'ปริม',txt:'มันใช้มาจนจะระเบิดแล้ว 555',d:2500},
+        {w:'กาย',txt:'มีแต่มึงแหละแก่ก่อนทุกคน',d:2800},
+        {w:'ลุงเป็ด',txt:'แก่ตั้งแต่เด็กเลย 55',d:2500},
+        {w:'ปริม',txt:'หน้ามันเหนื่อยกว่าอายุอีก',d:2800},
+      ];
+      let cum=1500;pre.forEach(m=>{cum+=m.d;setTimeout(()=>addMsg(con,m.w,m.txt),cum);});
+
+      // เปิด live เป็น overlay แยก — ไม่บัง discord
+      setTimeout(()=>{
+        document.getElementById('liveov').classList.add('on');
+        startLive();showNarr('🔴 LIVE เริ่มแล้ว — 12,482 ดู',4500);
+      },cum+1500);
+
+      const stream=[
+        {w:'กาย',txt:'เอฟ ถ้าแพ้ตานี้อีก มึงเลิกจริงๆปะ 555',d:4500},
+        {w:'ลุงเป็ด',txt:'เลิกพ่อง 55 เดี๋ยวพรุ่งนี้กลับมาเล่นอีก',d:3000},
+        {w:'ปริม',txt:'ใช่ๆ พรุ่งนี้กลับมาแน่นอน 555',d:2800},
+        {w:'กาย',txt:'เออ ช่วงนี้มึงดูไม่ค่อยไหวนะ',d:4500},
+        {w:'ลุงเป็ด',txt:'เอฟ มึงพักบ้างได้นะ ไม่ต้องฝืน',d:3200},
+        {w:'ปริม',txt:'เอ็งคิดเยอะเกินไปช่วงนี้นะ',d:3000},
+      ];
+      let cum2=cum+4000;stream.forEach(m=>{cum2+=m.d;setTimeout(()=>addMsg(con,m.w,m.txt),cum2);});
+
+      setTimeout(()=>{
+        stopLofi(true);startHb();
+        showNarr('แชทเริ่มวิจารณ์…\ncursor หยุดอ่านไม่หยุด',7000);
+        setTimeout(()=>{hideNarr();
+          showChoices([
+            {label:'ปิดแชท',cb:()=>p2c('hide')},
+            {label:'"ผมโอเคครับ"',cb:()=>p2c('ok')},
+            {label:'อ่านต่อ…',cb:()=>p2c('read')},
+          ]);
+        },7500);
+      },cum2+2500);
+    });
+  },600);
+}
+
+function p2c(c){
+  stopHb();hideChoices();const con=document.getElementById('dmsgs');
+  G_blockClose=false;
+  if(c==='hide'){
+    document.getElementById('liveov').classList.remove('on');stopLive();
+    showNarr('แชทหายไปทันที\nแต่ notification ยังเด้งไม่หยุด…\n\nถึงปิดไปแล้ว ก็ยังหนีไม่พ้น',8000);
+    setTimeout(()=>startPart3(),9000);
+  } else if(c==='ok'){
+    addMsg(con,'เอฟ','ผมโอเคครับจริงๆ');
+    setTimeout(()=>{addMsg(con,'ลุงเป็ด','มึงโกหกไม่เก่งเลย 555');
+      setTimeout(()=>{addMsg(con,'ปริม','เอฟ พักได้นะ ไม่ต้องฝืน');setTimeout(()=>startPart3(),5000);},3500);},3500);
+  } else {
+    startHb();showNarr('cursor scroll เองเร็วขึ้น\nอ่านทุกอัน หยุดไม่ได้แล้ว…',7000);
+    setTimeout(()=>{stopHb();addMsg(con,'เอฟ','ผมทำให้ทุกคนโดนอีกแล้วใช่ไหมครับ');setTimeout(()=>startPart3(),5500);},7500);
+  }
+}
+
+// ════════════════════════════════
+// PART 3 — AFTER STREAM
+// ════════════════════════════════
+function startPart3(){
+  G.part=3;hideChoices();hideNarr();G_blockClose=true;
+  blackout(()=>{
+    showPT('PART 3','AFTER STREAM',()=>{
+      setTimeout(()=>reveal(),100);
+      closePanel('pd');document.getElementById('obsdot').classList.remove('on');
+      document.getElementById('liveov').classList.remove('on');stopLive();
+
+      setTimeout(()=>{
+        showNotif('ปริม','เอฟ โอเคไหม',6000);
+        setTimeout(()=>openDM('ปริม','#302882','ป',[{who:'ปริม',text:'เอฟ โอเคไหม'}],()=>{
+          showChoices([
+            {label:'"โอเคครับ"',cb:()=>dm1('ok')},
+            {label:'"ไม่โอเค"',cb:()=>dm1('no')},
+            {label:'"ขอโทษครับ"',cb:()=>dm1('sorry')},
+          ]);
+        }),3000);
+      },3500);
+    });
+  },600);
+}
+
+function dm1(c){
+  hideChoices();
+  if(c==='ok')addDMBub('ปริม','โกหกไม่เก่งเลยมึง',500,()=>addDMBub('ปริม','พักก่อนก็ได้นะ',2500,()=>dm1gay()));
+  else if(c==='no')addDMBub('ปริม','กูรู้',500,()=>addDMBub('ปริม','มึงเก็บทุกอย่างมากเกินไป',2500,()=>dm1gay()));
+  else addDMBub('ปริม','มึงไม่ต้องขอโทษทุกเรื่องก็ได้',600,()=>dm1gay());
+}
+function dm1gay(){
+  setTimeout(()=>{closePanel('pdm');showNotif('กาย','ยังอ่านเม้นอยู่ปะ',6000);
+    setTimeout(()=>openDM('กาย','#7a5010','ก',[{who:'กาย',text:'ยังอ่านเม้นอยู่ปะ'}],()=>{
+      showChoices([
+        {label:'"นิดหน่อย"',cb:()=>dm2('little')},
+        {label:'"หยุดคิดไม่ได้"',cb:()=>dm2('cant')},
+        {label:'"ปิดแล้ว"',cb:()=>dm2('closed')},
+      ]);
+    }),3000);},5000);
+}
+function dm2(c){
+  hideChoices();
+  if(c==='cant')addDMBub('กาย','มึงแม่งเป็นงี้ตลอดเลย',600,()=>addDMBub('กาย','แบกทุกอย่างคนเดียว จนลืมว่าคนอื่นเขาอยากช่วย',3000,()=>dm2unc()));
+  else if(c==='closed')addDMBub('กาย','แต่ในหัวมึงยังอ่านอยู่',600,()=>addDMBub('กาย','กูรู้จักมึง',2500,()=>dm2unc()));
+  else addDMBub('กาย','มึงตอบว่านิดหน่อยแต่กูรู้ว่ามันคือทั้งหมด 555',600,()=>dm2unc());
+}
+function dm2unc(){
+  setTimeout(()=>{closePanel('pdm');showNotif('ลุงเป็ด','กินข้าวยัง',6000);
+    setTimeout(()=>openDM('ลุงเป็ด','#14521e','ล',[{who:'ลุงเป็ด',text:'กินข้าวยัง'}],()=>{
+      showChoices([
+        {label:'"ยัง"',cb:()=>dm3('no')},
+        {label:'"ไม่หิว"',cb:()=>dm3('nohungry')},
+        {label:'"ลืม"',cb:()=>dm3('forgot')},
+      ]);
+    }),3000);},5000);
+}
+function dm3(c){
+  hideChoices();
+  if(c==='forgot')addDMBub('ลุงเป็ด','มึงนี่แม่ง',600,()=>addDMBub('ลุงเป็ด','ดูแลตัวเองหน่อย',2200,()=>toP4()));
+  else if(c==='nohungry')addDMBub('ลุงเป็ด','ไม่หิวหรือไม่มีแรงกิน',1000,()=>toP4());
+  else addDMBub('ลุงเป็ด','ลุกไปกินเดี๋ยวนี้เลย',1000,()=>toP4());
+}
+function toP4(){setTimeout(()=>{closePanel('pdm');G_blockClose=false;setTimeout(()=>startPart4(),3000);},4000);}
+
+// ════════════════════════════════
+// PART 4 — OLD VERSION
+// ════════════════════════════════
+function startPart4(){
+  G.part=4;hideChoices();hideNarr();G_blockClose=true;
+  document.getElementById('ic-gallery').classList.add('glitching');
+  setTimeout(()=>document.getElementById('ic-gallery').classList.remove('glitching'),1200);
+
+  blackout(()=>{
+    showPT('PART 4','OLD VERSION',()=>{
+      stopLofi(true);
+      document.getElementById('roomscr').classList.add('on');
+      setTimeout(()=>drawRoom(document.getElementById('roomcanvas')),150);
+      startFan();setTimeout(()=>reveal(),200);
+
+      setTimeout(()=>{
+        qDlg('อ้าว มาแล้วเหรอครับ',4500);
+        qDlg('ผมเพิ่งตัดเสร็จเลยนะ',4500);
+        qDlg('ไม่รู้จะมีคนดูไหม แต่ลองลงดูก่อน',5000);
+        qDlg('ตอนนั้นผมคิดแค่นี้ครับ',4500);
+        qDlg('แค่อยากให้คนดูยิ้ม',4500);
+        qDlg('…มีคนดู 1 คนแล้วครับ!',4200);
+        qDlg('มีคนดูจริงๆ…',4000,()=>{
+          clearDlg();
+          setTimeout(()=>{
+            setDlg('ตอนโต ผมเป็นยังไงบ้างครับ?');
+            showChoices([
+              {label:'"ดีขึ้น"',cb:()=>p4c('better')},
+              {label:'"เหนื่อยขึ้น"',cb:()=>p4c('tired')},
+              {label:'"ยังเป็นตัวเอง"',cb:()=>p4c('same')},
+              {label:'"เปลี่ยนไป"',cb:()=>p4c('changed')},
+            ]);
+          },700);
+        });
+      },1500);
+    });
+  },600);
+}
+
+function p4c(c){
+  hideChoices();clearDlg();
+  if(c==='better'){qDlg('งั้นก็ดีครับ',4000);qDlg('ผมคงทำถูกแล้ว',4500,()=>p4fin());}
+  else if(c==='tired'){qDlg('อ๋อ…',3500);qDlg('แต่ยังอยู่ใช่ไหมครับ',4500,()=>p4fin());}
+  else if(c==='same'){qDlg('งั้นผมก็ยังโอเค',4000);qDlg('ผมกลัวหายไปเหมือนกัน',4800,()=>p4fin());}
+  else{qDlg('งั้นผมคงต้องจำตอนนี้ให้มากขึ้น',5000,()=>p4fin());}
+}
+function p4fin(){
+  clearDlg();T(260,.4,'sine',.07);
+  setTimeout(()=>{
+    qDlg('ถ้าวันนึงผมหายไป…',5000);
+    qDlg('ช่วยจำผมแบบนี้ด้วยนะครับ',5500,()=>{
+      clearDlg();
+      setTimeout(()=>{
+        blackout(()=>{
+          document.getElementById('roomscr').classList.remove('on');stopRoom();G_blockClose=false;
+          setTimeout(()=>startPart5(),2000);
+        },800);
+      },2000);
+    });
+  },1200);
+}
+
+// ════════════════════════════════
+// PART 5 — LISTEN
+// ════════════════════════════════
+function startPart5(){
+  G.part=5;hideChoices();hideNarr();G_blockClose=false;
+  blackout(()=>{
+    document.getElementById('wallpaper').style.filter='brightness(.6) saturate(.4)';
+    showPT('PART 5','WHAT DID YOU LOSE?',()=>{
+      setTimeout(()=>reveal(),100);
+      document.getElementById('p5scr').classList.add('on');
+      showNotif('SYSTEM','-231 subscribers | Clip กำลัง trending…',7000);
+    });
+  },600);
+}
+
+const LSEQS=[
+  {title:'เสียงคนดู',lines:[
+    {t:'"เหมือนฝืนอะ"',c:'chat'},{t:'"เมื่อก่อนดีกว่านี้"',c:'chat'},
+    {t:'"พี่เอฟดูไม่ไหวแล้ว"',c:'chat'},{t:'"พอเถอะมั้ง"',c:'chat'},
+    {t:'เอฟ (เบาๆ): "ผมยังพยายามอยู่ครับ…"',c:'ef'},
+    {t:'"พยายามก็จริง แต่ไม่เหมือนเดิมแล้ว"',c:'chat'},
+    {t:'"เหนื่อยแทนเลย"',c:'chat'},
+  ]},
+  {title:'เสียงเพื่อน',lines:[
+    {t:'กาย: "มึงไม่ต้องแบกทุกอย่างคนเดียวก็ได้"',c:''},
+    {t:'ลุงเป็ด: "เอฟ พักบ้างก็ได้ว่ะ"',c:''},
+    {t:'ปริม: "เอฟ…ไม่ต้องพยายามเก่งตลอดก็ได้ครับ"',c:''},
+    {t:'— คนดูเริ่มวิจารณ์ซ้อนขึ้น —',c:'sys'},
+    {t:'"พูดดีแต่ช่วยอะไรไม่ได้"',c:'chat'},{t:'"สุดท้ายก็ปล่อยให้เขาอยู่คนเดียว"',c:'chat'},
+    {t:'กาย: "เออ…กูพูดอะไรก็โดนด่า"',c:''},
+    {t:'ลุงเป็ด: "กูเริ่มไม่รู้จะพูดอะไรละ"',c:''},
+    {t:'ปริม: "ถ้าพูดแล้วมันทำให้แย่ลง…งั้นผมเงียบดีกว่า"',c:''},
+  ]},
+  {title:'เสียงตัวเอง',lines:[
+    {t:'— ภาพ Gallery เก่าเปิดขึ้น —',c:'sys'},
+    {t:'เด็กเอฟ: "มีคนดูด้วยครับ"',c:'ef'},
+    {t:'เด็กเอฟ: "ผมอยากให้คนดูหัวเราะครับ"',c:'ef'},
+    {t:'— ภาพซ้อน อดีต + ปัจจุบัน —',c:'sys'},
+    {t:'เอฟปัจจุบันยืนมองภาพนั้น เงียบมาก…',c:'ef'},
+  ],final:true},
+];
+let p5done=0;
+
+function listenTo(n){
+  sfxC();const seq=LSEQS[n-1];
+  document.getElementById('p5stitle').textContent=seq.title;
+  document.getElementById('p5scr').classList.remove('on');document.getElementById('p5sub').classList.add('on');
+  const body=document.getElementById('p5body');body.innerHTML='';document.getElementById('p5nxt').style.display='none';
+
+  seq.lines.forEach((l,i)=>{
+    const d=document.createElement('div');
+    d.className='p5l'+(l.c==='ef'?' ef':l.c==='sys'?' sys':l.c==='chat'?' chat':'');
+    d.textContent=l.t;body.appendChild(d);
+    setTimeout(()=>{d.classList.add('vis');sfxTy();body.scrollTop=body.scrollHeight;},800+i*1600);
+  });
+  setTimeout(()=>{
+    document.getElementById('p5nxt').style.display='block';
+    if(seq.final){
+      document.getElementById('p5nxt').textContent='▶ ฟังครบแล้ว';
+      document.getElementById('p5nxt').onclick=()=>p5finalChoice();
+    } else {
+      document.getElementById('p5nxt').textContent='▶ NEXT';
+      p5done++;
+      document.getElementById('lb'+n).classList.add('done');
+      if(n+1<=3)document.getElementById('lb'+(n+1)).classList.remove('done');
+    }
+  },seq.lines.length*1600+2000);
+}
+
+function p5next(){
+  sfxC();document.getElementById('p5sub').classList.remove('on');document.getElementById('p5scr').classList.add('on');
+}
+
+function p5finalChoice(){
+  sfxC();document.getElementById('p5sub').classList.remove('on');document.getElementById('p5scr').classList.remove('on');
+  showNarr('"เอฟ: ผมควรฟังใครครับ…"\n\n"คุณฟังครบแล้ว\nตอนนี้เหลือแค่คุณต้องเลือก"',-1);
+  setTimeout(()=>{hideNarr();
+    showChoices([
+      {label:'เสียงคนดู',cb:()=>p5fin('viewer')},
+      {label:'เสียงเพื่อน',cb:()=>p5fin('friend')},
+      {label:'เสียงปริม',cb:()=>p5fin('prim')},
+      {label:'เสียงตัวเอง',cb:()=>p5fin('self')},
+    ]);
+  },6000);
+}
+
+function p5fin(c){
+  hideChoices();
+  const lines={
+    viewer:'"เสียงที่ดังที่สุดในหัว…\nแต่มันพูดถึงภาพลักษณ์ ไม่ใช่ตัวตน"',
+    friend:'"เสียงที่อยู่ข้างๆ เสมอ…\nแม้บางครั้งจะไม่รู้จะพูดอะไร"',
+    prim:'"เสียงที่เบาที่สุด แต่จริงใจที่สุด"',
+    self:'"เสียงที่สำคัญที่สุด…\nเสียงที่คุณเคยไม่กล้าฟัง"',
+  };
+  showNarr(lines[c],-1);
+  setTimeout(()=>{hideNarr();
+    showNarr('"เสียงที่สำคัญที่สุด\nไม่ใช่เสียงที่ดังที่สุด\nแต่คือเสียงที่คุณเคยไม่กล้าฟัง"\n\n— เด็กเอฟ: "มีคนดูด้วยครับ…"',8000);
+    setTimeout(()=>startPart6(),9000);
+  },8000);
+}
+
+// ════════════════════════════════
+// PART 6 — MESSAGE FROM PAST
+// ════════════════════════════════
+function startPart6(){
+  G.part=6;hideChoices();hideNarr();G_blockClose=true;
+  blackout(()=>{
+    showPT('PART 6','MESSAGE FROM THE PAST',()=>{
+      document.getElementById('roomscr').classList.add('on');
+      setTimeout(()=>drawRoom(document.getElementById('roomcanvas')),150);
+      startFan();setTimeout(()=>reveal(),200);
+
+      setTimeout(()=>showNarr('ระบบกำลังเปิดข้อความจาก "ตัวคุณในอดีต"',5000),1200);
+      setTimeout(()=>{
+        hideNarr();
+        qDlg('พี่ครับ…',4000);
+        qDlg('ผมไม่รู้หรอกว่าพี่เจออะไรมา',4500);
+        qDlg('แต่ผมขอพูดแทนตัวผมตอนที่ยังเริ่มทำคลิปนะ',5000);
+        qDlg('ตอนนั้นผมไม่ได้มีคนดูเยอะเลย แต่ผมหัวเราะจริงๆ',5500);
+        qDlg('ผมเลยคิดว่า ถ้ามีคนดูเพิ่มขึ้น ผมจะมีความสุขมากขึ้น',5500);
+        qDlg('แต่พอโตขึ้น มันไม่ใช่แบบนั้นใช่ไหมครับ',5000);
+        qDlg('พี่เริ่มฟังคนอื่นเยอะเกินไปแล้วใช่ไหม',5000);
+        qDlg('คนดูพูดอะไร พี่ก็เอามาคิดหมด',5000);
+        qDlg('แต่พี่ลืมถามตัวเองไปอย่างหนึ่ง',4500);
+        qDlg('พี่ยังชอบทำคลิปอยู่ไหมครับ',4800);
+        qDlg('หรือพี่แค่พยายามไม่ให้คนผิดหวัง',5000);
+        qDlg('ผมแค่อยากให้พี่ยังเป็น "ผม" อยู่',5000);
+        qDlg('ถ้าพี่เหนื่อย พี่ไม่ต้องฝืนให้ทุกคนพอใจได้ไหม',5500);
+        qDlg('แค่พี่ยังอยู่ก็พอแล้ว',5000,()=>{
+          clearDlg();
+          setTimeout(()=>{
+            setDlg('คุณจะตอบตัวเองว่าอะไร?');
+            showChoices([
+              {label:'ผมยังอยู่',cb:()=>p6c('here')},
+              {label:'ผมพลาดไปเยอะ',cb:()=>p6c('mistake')},
+              {label:'ผมอยากเริ่มใหม่',cb:()=>p6c('restart')},
+              {label:'ผมไม่รู้แล้ว',cb:()=>p6c('dunno')},
+            ]);
+          },800);
+        });
+      },6500);
+    });
+  },600);
+}
+
+function p6c(c){
+  hideChoices();clearDlg();document.getElementById('dlgbox').classList.remove('on');
+  if(c==='here'){qDlg('แค่นั้นก็พอแล้วครับ',4500);qDlg('งั้นพี่ไม่ได้หายไปไหน',5000,()=>p6fin());}
+  else if(c==='mistake'){qDlg('ไม่เป็นไรครับ',4000);qDlg('พี่แค่โตขึ้นในแบบที่มันหนักไปหน่อย',5000,()=>p6fin());}
+  else if(c==='restart'){qDlg('งั้นเริ่มแบบเดิมก็ได้ครับ',4500);qDlg('ไม่ต้องสมบูรณ์ แค่เริ่มก็พอ',5000,()=>p6fin());}
+  else{qDlg('งั้นไม่ต้องรู้ตอนนี้ก็ได้ครับ',4500);qDlg('แค่อย่าทิ้งตัวเองไว้ก็พอ',5000,()=>p6fin());}
+}
+function p6fin(){
+  clearDlg();T(310,.3,'sine',.06);
+  qDlg('พี่ครับ ผมในอดีตยังเชื่อพี่อยู่เลยนะ',5000);
+  qDlg('งั้นพี่ในปัจจุบัน…อย่าทิ้งผมสิครับ',5500,()=>{
+    clearDlg();G_blockClose=false;
+    setTimeout(()=>{
+      blackout(()=>{
+        document.getElementById('roomscr').classList.remove('on');stopRoom();
+        setTimeout(()=>startPart7(),2000);
+      },800);
+    },2000);
+  });
+}
+
+// ════════════════════════════════
+// PART 7 — RETURN STREAM
+// ════════════════════════════════
+function startPart7(){
+  G.part=7;hideChoices();hideNarr();G_blockClose=true;
+  blackout(()=>{
+    showPT('PART 7','RETURN STREAM',()=>{
+      document.getElementById('wallpaper').style.filter='none';
+      document.getElementById('p7scr').classList.add('on');
+      setTimeout(()=>reveal(),100);startLofi();
+
+      const con=document.getElementById('p7msgs');con.innerHTML='';
+      T(330,.15,'sine',.06);setTimeout(()=>T(440,.15,'sine',.06),350);
+      showNarr('connecting…\nconnected.',4500);
+
+      const msgs=[
+        {w:'กาย',txt:'มึงหลุดไปไหนมาอีกวะ 555',d:4000},
+        {w:'ลุงเป็ด',txt:'กูนึกว่าหลับคาไมค์',d:2800},
+        {w:'ปริม',txt:'เอฟ…ยังอยู่ไหมครับ',d:2500},
+        {w:'เอฟ',txt:'อยู่ครับ แค่…คิดเยอะไปหน่อย',d:4000},
+        {w:'กาย',txt:'มึงไปคุยกับตัวเองมาป่าววะ',d:3500},
+        {w:'เอฟ',txt:'ผมไปคุยกับตัวเองมาครับ',d:3000},
+        {w:'ลุงเป็ด',txt:'แล้วคุยรู้เรื่องไหม 555',d:2500},
+        {w:'เอฟ',txt:'ยังเถียงกันอยู่ครับ',d:3000},
+        {w:'กาย',txt:'LMAOOO 5555',d:2000},
+        {w:'ปริม',txt:'เอฟ…มึงไม่ต้องแบกทุกอย่างคนเดียวแล้วนะ',d:4500},
+        {w:'ปริม',txt:'ทำคอนเทนต์ก็ทำ แต่เป็นตัวเองด้วย',d:4000},
+        {w:'เอฟ',txt:'ครับ ผมจะพยายามไม่ฝืนแล้ว',d:4000},
+        {w:'กาย',txt:'เอฟ มึงจะเล่นจริงหรือจะคุยทั้งคืน',d:5000},
+        {w:'เอฟ',txt:'ขอเล่นแบบมีความสุขครับ',d:3500},
+        {w:'ลุงเป็ด',txt:'กูเชื่อมึงไม่ถึง 5 นาทีหรอก 5555',d:3000},
+        {w:'ปริม',txt:'ผมว่า 3 นาทีครับ',d:2500},
+      ];
+
+      // p7 live
+      setTimeout(()=>{
+        document.getElementById('p7liveol').style.display='flex';
+        const lp7=[['กลับมาแล้วว🎉','fan1'],['คิดถึงแก๊งนี้เลย','fan2'],['เออแบบนี้แหละ','fan3'],['ไม่ต้องเพอร์เฟกต์','fan4'],['เหมือนเดิมที่เราชอบ','fan5'],['ทีมนี้คือที่สุดแล้ว','fan6'],['สนุกจริงๆ','fan7'],['คิดถึงมากเลย','fan8']];
+        let pi=0;const lpi=setInterval(()=>{
+          if(pi>=lp7.length)pi=0;const[txt,user]=lp7[pi++];
+          const d=document.createElement('div');d.className='cmsg';d.innerHTML=`<span class="cuser">${user}</span>${txt}`;
+          const lc=document.getElementById('p7lc');lc.prepend(d);while(lc.children.length>10)lc.removeChild(lc.lastChild);
+        },1400);
+        setTimeout(()=>clearInterval(lpi),60000);
+      },3000);
+
+      let cum=3000;msgs.forEach(m=>{cum+=m.d;setTimeout(()=>addMsg(con,m.w,m.txt),cum);});
+
+      setTimeout(()=>{
+        sfxEm();
+        showNarr('"บางครั้งการกลับมา\nไม่ใช่การเป็นเหมือนเดิม\nแต่คือการกลับมาแบบไม่ต้องแบกทุกอย่าง"',-1);
+        setTimeout(()=>{
+          hideNarr();
+          addMsg(con,'เอฟ','ขอบคุณที่ยังอยู่ด้วยกันนะครับ');
+          setTimeout(()=>{addMsg(con,'กาย','เออ กูก็อยู่');
+            setTimeout(()=>{addMsg(con,'ลุงเป็ด','อยู่ดิ จะไปไหน');
+              setTimeout(()=>{addMsg(con,'ปริม','อยู่ครับ');
+                setTimeout(()=>startFinalSeq(),5000);},2500);},2000);},2500);
+        },8000);
+      },cum+3500);
+    });
+  },600);
+}
+
+// ════════════════════════════════
+// FINAL SEQUENCE
+// ════════════════════════════════
+function startFinalSeq(){
+  hideChoices();hideNarr();G_blockClose=false;
+  blackout(()=>{
+    document.getElementById('p7scr').classList.remove('on');stopLofi(true);
+    setTimeout(()=>reveal(),100);
+    showNarr('ก่อนจบ…\nมีคนอยากพูดกับคุณ',6000);
+    setTimeout(()=>playVoices(),7000);
+  },800);
+}
+
+function playVoices(){
+  const voices=[
+    {t:'แม่: "แม่ไม่เคยเข้าใจสิ่งที่ลูกทำทั้งหมดหรอก\nแต่แม่เห็นว่าลูกพยายาม"',d:7000},
+    {t:'แม่: "วันที่แม่ซื้อคอมให้ลูก\nแม่แค่อยากให้ลูกมีที่ของตัวเอง"',d:7000},
+    {t:'แม่: "ถ้าวันไหนเหนื่อย\nอย่าลืมว่าลูกเคยเริ่มจากศูนย์นะ"',d:7000},
+    {t:'กาย: "กูด่ามึงเพราะมึงแม่งชอบทำเหมือนไม่มีค่า\nทั้งที่จริงๆ มึงแม่งไปได้ไกลกว่าที่คิด"',d:7000},
+    {t:'ปริม: "มึงยังเป็นน้องพี่เหมือนเดิม\nไม่ว่าคนจะพูดอะไร"',d:7000},
+    {t:'ลุงเป็ด: "กูดูเหมือนด่ามึงทุกวัน\nแต่จริงๆคือกูแค่ไม่อยากให้มึงล้มแล้วไม่ลุก"',d:7500},
+  ];
+  let cum=0;voices.forEach(v=>{setTimeout(()=>{sfxEm();showNarr(v.t,v.d-1000);},cum);cum+=v.d;});
+  setTimeout(()=>{
+    hideNarr();
+    const ws=document.getElementById('writescr');ws.classList.add('on');
+    document.getElementById('writetxt').value='';
+    setTimeout(()=>document.getElementById('writetxt').focus(),200);
+  },cum+2000);
+}
+
+function submitWrite(){
+  sfxC();
+  const ws=document.getElementById('writescr');ws.classList.remove('on');
+  blackout(()=>{
+    document.body.classList.add('glitching');T(100,.3,'sawtooth',.1);
+    setTimeout(()=>document.body.classList.remove('glitching'),400);
+    const rs=document.getElementById('roomscr');rs.classList.add('on');rs.style.zIndex='870';
+    setTimeout(()=>drawRoom(document.getElementById('roomcanvas')),150);
+    startFan();setTimeout(()=>reveal(),200);
+
+    setTimeout(()=>{
+      qDlg('ผมมีจดหมายจากอนาคตครับ',4500);
+      qDlg('…',4000);
+      qDlg('แล้วพี่ตอนนี้ ทำมันได้หรือยังครับ?',5000,()=>{
+        clearDlg();
+        setTimeout(()=>{
+          setDlg('ทำมันได้หรือยังครับ?');
+          showChoices([
+            {label:'กำลังพยายาม',cb:()=>kidRes()},
+            {label:'ยังไม่ถึง',cb:()=>kidRes()},
+            {label:'ทำได้แล้ว',cb:()=>kidRes()},
+          ]);
+        },700);
+      });
+    },2500);
+  },700);
+}
+
+function kidRes(){
+  hideChoices();clearDlg();document.getElementById('dlgbox').classList.remove('on');
+  qDlg('งั้นพี่…ยังไม่สายครับ',4500);
+  qDlg('เพราะตอนเริ่ม พี่ก็ไม่ได้มีอะไรเหมือนกัน',5500,()=>{
+    clearDlg();
+    blackout(()=>{
+      document.getElementById('roomscr').classList.remove('on');
+      document.getElementById('roomscr').style.zIndex='';
+      stopRoom();startCommentWorld();
+    },600);
+  });
+}
+
+function startCommentWorld(){
+  const cs=document.getElementById('cmtscr');cs.classList.add('on');
+  const flow=document.getElementById('cmtflow');flow.innerHTML='';
+  setTimeout(()=>reveal(),100);
+
+  const neg=['ก็แค่นี้อะ ยังจะทำต่ออีก','หมดไฟแล้วรับไปสิ','ไม่สนุกเหมือนเมื่อก่อน','ฝืนชัดๆ','เลิกเถอะ','ดูไม่ไหวแล้ว','ทำไมไม่พัก','เหนื่อยแทนเลย'];
+  let fi=setInterval(()=>{
+    const d=document.createElement('div');
+    d.style.cssText=`color:rgba(255,70,70,.72);font-size:14px;font-family:var(--th);transform:translateX(${Math.random()*65}px);`;
+    d.textContent=neg[Math.floor(Math.random()*neg.length)];
+    flow.appendChild(d);if(flow.children.length>20)flow.removeChild(flow.firstChild);sfxTy();
+  },120);
+
+  setTimeout(()=>{
+    clearInterval(fi);T(60,1,'sawtooth',.2);
+    setTimeout(()=>{
+      document.getElementById('cmtfocus').style.display='flex';
+      setTimeout(()=>{document.getElementById('cmtzoom').style.transform='scale(1)';T(440,1,'sine',.1);T(554,1.2,'sine',.1,.25);},120);
+      setTimeout(()=>{
+        showNarr('เอฟ: "…มีคนดูจริงๆสินะ"',6000);
+        setTimeout(()=>{
+          hideNarr();cs.classList.remove('on');
+          document.getElementById('cmtfocus').style.display='none';
+          document.getElementById('cmtzoom').style.transform='scale(0)';
+          returnDesktop();
+        },6500);
+      },4500);
+    },2000);
+  },6000);
+}
+
+function returnDesktop(){
+  G_blockClose=false;
+  blackout(()=>{
+    reveal();
+    document.getElementById('desktop').style.display='block';
+    openPanel('pn');
+    const b=document.getElementById('notebody');b.innerHTML='';
+    const o=document.createElement('div');o.className='nline h vis';o.textContent='"อยากให้คนดูหัวเราะ"';b.appendChild(o);
+    setTimeout(()=>{
+      const n=document.createElement('div');n.className='nline L';n.textContent='"และตอนนี้…ก็ยังมีคนหัวเราะอยู่"';b.appendChild(n);
+      setTimeout(()=>{n.classList.add('vis');sfxTy();},150);
+      setTimeout(()=>showEndScreen(),6500);
+    },4000);
+  },600);
+}
+
+function showEndScreen(){
+  blackout(()=>{
+    G_inStory=false;
+    document.getElementById('desktop').style.display='none';
+    const ed=document.getElementById('ending');ed.classList.add('on');
+    document.getElementById('etxt').textContent='การที่ต้องเป็นในสิ่งที่คนอื่นต้องการ\nแต่พี่เอฟคือพี่เอฟ\n\nทำในสิ่งที่ตัวเองชอบ ทำในสิ่งที่ตัวเองรัก\nทำตามความฝัน\n\nและให้ค่ากับตัวเองมากๆนะครับ';
+    document.getElementById('etxt').classList.add('on');
+    document.getElementById('esub').textContent='END — 13 VIEWS';
+    document.getElementById('esub').classList.add('on');
+    document.getElementById('erestart').classList.add('on');
+    stopLofi(true);
+    setTimeout(()=>{T(440,.7,'sine',.055);T(554,.7,'sine',.04,.45);T(659,.9,'sine',.05,.9);},2500);
+  },1200);
+}
+
+// ════════════════════════════════
+// START
+// ════════════════════════════════
+function startGame(){
+  if(AC.state==='suspended')AC.resume();
+  const sp=document.getElementById('splash');sp.style.transition='opacity .8s';sp.style.opacity='0';
+  setTimeout(()=>{sp.style.display='none';G.part=1;startPart1();},850);
+}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
